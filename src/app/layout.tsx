@@ -19,11 +19,11 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: "Mero Vabishya | Vedic Astrology",
+    default: "Mero Vabishya | Your Cosmic Blueprint",
     template: "%s | Mero Vabishya",
   },
   description:
-    "Explore your Vedic birth chart, planetary placements, dashas and traditional astrological knowledge with Mero Vabishya.",
+    "Discover your Vedic birth chart, Kundali, planetary placements, Vimshottari Dasha and the wisdom of Jyotish.",
 };
 
 export default function RootLayout({

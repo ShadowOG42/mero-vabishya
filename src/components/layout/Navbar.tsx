@@ -1,127 +1,133 @@
 
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Orbit, ArrowRight, Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight, Sparkles } from "lucide-react";
 
-const navigation = [
+const links = [
   { label: "Home", href: "/" },
   { label: "Birth Chart", href: "/birth-chart" },
   { label: "Kundali", href: "/kundali" },
-  { label: "Planets", href: "/planets" },
   { label: "Dasha", href: "/dasha" },
   { label: "Learn", href: "/learn" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  function isActive(href: string) {
-    if (href === "/") return pathname === "/";
-    return pathname === href || pathname.startsWith(`${href}/`);
-  }
+  const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#E8DDCA] bg-[#FCF9F3] shadow-sm">
-      <nav className="mx-auto flex min-h-[82px] max-w-7xl items-center justify-between gap-5 px-5 lg:px-10">
+    <header className="sticky top-0 z-50 border-b border-[#C49A52]/30 bg-[#260D19] shadow-[0_5px_25px_rgba(0,0,0,0.18)]">
+      <div className="mx-auto flex h-[82px] max-w-[1440px] items-center justify-between px-5 md:px-10">
 
-        {/* Brand */}
-        <Link
-          href="/"
-          onClick={() => setMobileOpen(false)}
-          className="flex shrink-0 items-center gap-3"
-        >
-          <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#B18A4C] bg-[#4B192B] text-[#E8C985]">
-            <Orbit size={25} strokeWidth={1.5} />
+        {/* BRAND */}
+        <Link href="/" className="group flex items-center gap-3">
+          <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#D7B16D]/70 transition duration-500 group-hover:rotate-12">
+            <div className="absolute inset-1 rounded-full border border-[#D7B16D]/35" />
+            <span className="font-serif text-3xl text-[#E5C17D]">
+              ॐ
+            </span>
+            <span className="absolute -right-1 -top-1 text-xs text-[#E5C17D]">
+              ✦
+            </span>
           </div>
 
-          <div>
-            <p className="font-serif text-2xl font-semibold leading-tight text-[#4B192B]">
-              मेरो भविष्य
-            </p>
-            <p className="mt-1 text-[9px] font-bold tracking-[0.28em] text-[#987344]">
-              MERO VABISHYA
-            </p>
+          <div className="flex flex-col">
+            <span className="font-serif text-[25px] font-semibold leading-none tracking-wide text-[#FFF5E6]">
+              Mero Vabishya
+            </span>
+            <span className="mt-2 text-[8px] font-medium uppercase tracking-[0.29em] text-[#D7B16D]">
+              Your Cosmic Blueprint
+            </span>
           </div>
         </Link>
 
-        {/* Desktop navigation */}
-        <div className="hidden items-center gap-1 xl:flex">
-          {navigation.map((item) => {
-            const active = isActive(item.href);
+        {/* DESKTOP NAVIGATION */}
+        <nav className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => {
+            const active = pathname === link.href;
 
             return (
               <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-all ${
+                key={link.href}
+                href={link.href}
+                className={`relative px-4 py-3 text-[13px] font-medium transition duration-300 ${
                   active
-                    ? "bg-[#F1E9DB] text-[#4B192B]"
-                    : "text-[#62564D] hover:bg-[#F7F2E9] hover:text-[#4B192B]"
+                    ? "text-[#E7C37F]"
+                    : "text-[#E8DCCB] hover:text-[#E7C37F]"
                 }`}
               >
-                {item.label}
+                {link.label}
+
+                <span
+                  className={`absolute bottom-0 left-4 right-4 h-px bg-[#D7B16D] transition-transform duration-300 ${
+                    active
+                      ? "scale-x-100"
+                      : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Desktop CTA */}
+        {/* CTA */}
         <Link
           href="/birth-chart"
-          className="hidden shrink-0 items-center gap-2 rounded-full border border-[#B18A4C] bg-white px-5 py-3 text-sm font-bold text-[#4B192B] shadow-sm transition hover:bg-[#F1E9DB] lg:inline-flex"
+          className="hidden items-center gap-2 bg-[#C49A52] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#260D19] transition duration-300 hover:bg-[#E1C183] md:inline-flex"
         >
-          Get Your Chart
-          <ArrowRight size={16} className="text-[#987344]" />
+          <Sparkles size={15} />
+          Create Your Chart
+          <ArrowUpRight size={15} />
         </Link>
 
-        {/* Mobile menu button */}
+        {/* MOBILE MENU */}
         <button
           type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={mobileOpen}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#E8DDCA] bg-white text-[#4B192B] transition hover:bg-[#F1E9DB] xl:hidden"
+          onClick={() => setOpen(!open)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          className="rounded-full border border-[#D7B16D]/50 p-2.5 text-[#E7C37F] transition hover:bg-white/10 lg:hidden"
         >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          {open ? <X size={21} /> : <Menu size={21} />}
         </button>
-      </nav>
+      </div>
 
-      {/* Mobile navigation */}
-      {mobileOpen && (
-        <div className="border-t border-[#E8DDCA] bg-[#FCF9F3] px-5 py-5 shadow-lg xl:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-2">
-            {navigation.map((item) => {
-              const active = isActive(item.href);
+      {/* MOBILE NAVIGATION */}
+      {open && (
+        <div className="border-t border-[#D7B16D]/25 bg-[#260D19] px-5 py-6 shadow-xl lg:hidden">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-2">
+            {links.map((link) => {
+              const active = pathname === link.href;
 
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className={`px-4 py-3 text-sm transition ${
                     active
-                      ? "bg-[#F1E9DB] text-[#4B192B]"
-                      : "text-[#62564D] hover:bg-[#F1E9DB]"
+                      ? "border-l-2 border-[#D7B16D] bg-white/5 text-[#E7C37F]"
+                      : "text-[#E8DCCB] hover:bg-white/5 hover:text-[#E7C37F]"
                   }`}
                 >
-                  {item.label}
+                  {link.label}
                 </Link>
               );
             })}
 
             <Link
               href="/birth-chart"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 flex items-center justify-center gap-2 rounded-full border border-[#B18A4C] bg-white px-5 py-3 font-bold text-[#4B192B]"
+              onClick={() => setOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 bg-[#C49A52] px-5 py-4 text-sm font-bold text-[#260D19]"
             >
-              Get Your Chart
-              <ArrowRight size={16} />
+              <Sparkles size={16} />
+              Create Your Chart
+              <ArrowUpRight size={16} />
             </Link>
-          </div>
+          </nav>
         </div>
       )}
     </header>

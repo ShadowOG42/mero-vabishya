@@ -2,9 +2,18 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CalendarDays, MapPin, User, Clock } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  CalendarDays,
+  MapPin,
+  User,
+  Clock,
+} from "lucide-react";
 
 export default function BirthDetailsForm() {
+  const router = useRouter();
+
   const [form, setForm] = useState({
     fullName: "",
     dateOfBirth: "",
@@ -14,35 +23,54 @@ export default function BirthDetailsForm() {
   });
 
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setMessage("");
+    setLoading(true);
 
-    if (
-      !form.fullName ||
-      !form.dateOfBirth ||
-      !form.timeOfBirth ||
-      !form.birthPlace ||
-      !form.country
-    ) {
-      setMessage("Please complete all required fields.");
-      return;
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/api/birth-chart`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            full_name: form.fullName,
+            date_of_birth: form.dateOfBirth,
+            time_of_birth: `${form.timeOfBirth}:00`,
+            birth_place: form.birthPlace,
+            country: form.country,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Could not calculate your birth chart.");
+      }
+
+      sessionStorage.setItem(
+        "meroVabishyaBirthChart",
+        JSON.stringify(data)
+      );
+
+      router.push("/kundali");
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : "Something went wrong."
+      );
+    } finally {
+      setLoading(false);
     }
-
-    setMessage(
-      "Your birth details have been captured. Chart calculation will be connected to our astrology engine next."
-    );
-
-    console.log("Birth details:", form);
   }
 
   const inputClass =
@@ -59,7 +87,6 @@ export default function BirthDetailsForm() {
             <User size={16} className="text-[#A17B43]" />
             Full Name
           </label>
-
           <input
             name="fullName"
             value={form.fullName}
@@ -75,7 +102,6 @@ export default function BirthDetailsForm() {
             <CalendarDays size={16} className="text-[#A17B43]" />
             Date of Birth
           </label>
-
           <input
             type="date"
             name="dateOfBirth"
@@ -91,7 +117,6 @@ export default function BirthDetailsForm() {
             <Clock size={16} className="text-[#A17B43]" />
             Time of Birth
           </label>
-
           <input
             type="time"
             name="timeOfBirth"
@@ -100,7 +125,6 @@ export default function BirthDetailsForm() {
             className={inputClass}
             required
           />
-
           <p className="mt-2 text-xs text-[#928477]">
             Use the local time recorded at your birthplace.
           </p>
@@ -111,12 +135,11 @@ export default function BirthDetailsForm() {
             <MapPin size={16} className="text-[#A17B43]" />
             City / Place of Birth
           </label>
-
           <input
             name="birthPlace"
             value={form.birthPlace}
             onChange={handleChange}
-            placeholder="e.g. Kathmandu, Pokhara, Sindhupalchok"
+            placeholder="e.g. Kathmandu, Pokhara"
             className={inputClass}
             required
           />
@@ -126,7 +149,6 @@ export default function BirthDetailsForm() {
           <label className="text-sm font-semibold text-[#4B192B]">
             Country
           </label>
-
           <select
             name="country"
             value={form.country}
@@ -145,8 +167,8 @@ export default function BirthDetailsForm() {
 
         {message && (
           <div
-            role="status"
-            className="rounded-xl border border-[#D9C49E] bg-[#F1E9DB] p-4 text-sm leading-6 text-[#4B192B]"
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
           >
             {message}
           </div>
@@ -154,10 +176,11 @@ export default function BirthDetailsForm() {
 
         <button
           type="submit"
-          className="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#4B192B] px-6 py-4 text-sm font-semibold text-white shadow-lg shadow-[#4B192B]/10 transition hover:-translate-y-0.5 hover:bg-[#64263B]"
+          disabled={loading}
+          className="mt-2 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#4B192B] px-6 py-4 text-sm font-semibold text-white shadow-lg transition hover:bg-[#64263B] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Generate My Birth Chart
-          <ArrowRight size={17} />
+          {loading ? "Calculating your chart..." : "Generate My Birth Chart"}
+          {!loading && <ArrowRight size={17} />}
         </button>
 
         <p className="text-center text-xs leading-6 text-[#928477]">
